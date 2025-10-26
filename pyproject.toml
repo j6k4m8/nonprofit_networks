@@ -1,9 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
 [project]
-name = "nonprofit_networks"
+name = "nonprofit-networks"
 version = "0.1.0"
-description = "Add your description here"
+description = "Tools to search, analyze, and traverse US nonprofit networks using ProPublica Nonprofit Explorer data."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+  { name = "j6k4m8" }
+]
+keywords = ["nonprofit", "990", "network", "grants", "propublica", "irs"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
 dependencies = [
     "beautifulsoup4>=4.13.3",
     "httpx>=0.28.1",
@@ -11,13 +28,19 @@ dependencies = [
     "networkx>=3.4.2",
     "pandas>=2.2.3",
     "pydantic>=2.10.6",
-    "pytest>=8.3.4",
     "xmltodict>=0.14.2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/j6k4m8/nonprofit_networks"
+Repository = "https://github.com/j6k4m8/nonprofit_networks"
+Issues = "https://github.com/j6k4m8/nonprofit_networks/issues"
 
 [tool.uv]
 dev-dependencies = [
     "ipykernel>=6.29.5",
     "ruff>=0.9.4",
     "scipy>=1.15.2",
+    "build>=1.2.2",
+    "twine>=5.1.1",
 ]
