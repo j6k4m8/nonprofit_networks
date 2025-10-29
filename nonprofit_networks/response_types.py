@@ -356,10 +356,13 @@ class DirectControllingEntityName_(BaseModel):
 class DisregardedEntitiesGrp_(BaseModel):
     DisregardedEntityName: DisregardedEntityName_
     USAddress: Address_
-    EIN: str
-    PrimaryActivitiesTxt: str
-    LegalDomicileStateCd: str
-    DirectControllingEntityName: DirectControllingEntityName_
+    EIN: Optional[str] = None
+    PrimaryActivitiesTxt: Optional[str] = None
+    LegalDomicileStateCd: Optional[str] = None
+    DirectControllingEntityName: Optional[DirectControllingEntityName_] = None
+
+    class Config:
+        extra = "allow"
 
 
 class IdRelatedTaxExemptOrgGrp_(BaseModel):
@@ -395,7 +398,10 @@ class TransactionsRelatedOrgGrp_(BaseModel):
 
 class IRS990ScheduleR_(BaseModel):
     documentId: str = Field(alias="@documentId")
-    IdDisregardedEntitiesGrp: Optional[List[DisregardedEntitiesGrp_]] = None
+    # Accept either a list of DisregardedEntitiesGrp_ or a single DisregardedEntitiesGrp_
+    IdDisregardedEntitiesGrp: Optional[
+        Union[List[DisregardedEntitiesGrp_], DisregardedEntitiesGrp_]
+    ] = None
     IdRelatedTaxExemptOrgGrp: Optional[
         Union[List[IdRelatedTaxExemptOrgGrp_], IdRelatedTaxExemptOrgGrp_]
     ] = None
@@ -465,9 +471,13 @@ class IRS990ScheduleI_(BaseModel):
     documentId: str = Field(alias="@documentId")
     GrantRecordsMaintainedInd: str
     RecipientTable: Union[List[RecipientTable_], RecipientTable_]
-    Total501c3OrgCnt: str
-    TotalOtherOrgCnt: str
-    SupplementalInformationDetail: Optional[SupplementalInformationDetail_] = None
+    # Counts may be missing in some filings, make optional
+    Total501c3OrgCnt: Optional[str] = None
+    TotalOtherOrgCnt: Optional[str] = None
+    # Some filings return SupplementalInformationDetail as a list; accept both
+    SupplementalInformationDetail: Optional[
+        Union[List[SupplementalInformationDetail_], SupplementalInformationDetail_]
+    ] = None
 
     def get_grant_recipients(self):
         """
@@ -609,15 +619,16 @@ class FullFiling(BaseModel):
         Returns:
             List[DisregardedEntitiesGrp_]: List of disregarded entities
         """
-        return (
-            [
-                entity
-                for entity in self.Return.ReturnData.IRS990ScheduleR.IdDisregardedEntitiesGrp
-            ]
-            if self.Return.ReturnData.IRS990ScheduleR
-            and self.Return.ReturnData.IRS990ScheduleR.IdDisregardedEntitiesGrp
-            else []
-        )
+        if (
+            not self.Return.ReturnData.IRS990ScheduleR
+            or not self.Return.ReturnData.IRS990ScheduleR.IdDisregardedEntitiesGrp
+        ):
+            return []
+
+        entities = self.Return.ReturnData.IRS990ScheduleR.IdDisregardedEntitiesGrp
+        if isinstance(entities, list):
+            return entities
+        return [entities]
 
     def get_related_tax_exempt_orgs(self):
         """
@@ -672,6 +683,20 @@ class FullFiling(BaseModel):
         if isinstance(recipients, list):
             return recipients
         return [recipients]
+
+    def get_supplemental_information(self):
+        """
+        Return supplemental information as a list, normalizing single objects.
+        """
+        if not self.Return.ReturnData.IRS990ScheduleI:
+            return []
+
+        supp = self.Return.ReturnData.IRS990ScheduleI.SupplementalInformationDetail
+        if not supp:
+            return []
+        if isinstance(supp, list):
+            return supp
+        return [supp]
 
     def get_description(self):
         """

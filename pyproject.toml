@@ -7,11 +7,9 @@ name = "nonprofit-networks"
 version = "0.1.0"
 description = "Tools to search, analyze, and traverse US nonprofit networks using ProPublica Nonprofit Explorer data."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 license = { file = "LICENSE" }
-authors = [
-  { name = "j6k4m8" }
-]
+authors = [{ name = "j6k4m8" }]
 keywords = ["nonprofit", "990", "network", "grants", "propublica", "irs"]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -22,13 +20,13 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
-    "beautifulsoup4>=4.13.3",
-    "httpx>=0.28.1",
-    "matplotlib>=3.10.0",
-    "networkx>=3.4.2",
-    "pandas>=2.2.3",
-    "pydantic>=2.10.6",
-    "xmltodict>=0.14.2",
+  "beautifulsoup4>=4.13.3",
+  "httpx>=0.28.1",
+  "matplotlib>=3.10.0",
+  "networkx>=3.4.2",
+  "pandas>=2.2.3",
+  "pydantic>=2.10.6",
+  "xmltodict>=0.14.2",
 ]
 
 [project.urls]
@@ -38,9 +36,9 @@ Issues = "https://github.com/j6k4m8/nonprofit_networks/issues"
 
 [tool.uv]
 dev-dependencies = [
-    "ipykernel>=6.29.5",
-    "ruff>=0.9.4",
-    "scipy>=1.15.2",
-    "build>=1.2.2",
-    "twine>=5.1.1",
+  "ipykernel>=6.29.5",
+  "ruff>=0.9.4",
+  "scipy>=1.15.2",
+  "build>=1.2.2",
+  "twine>=5.1.1",
 ]
