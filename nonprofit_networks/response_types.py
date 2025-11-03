@@ -29,7 +29,8 @@ class PreparerFirmName_(BaseModel):
 
 
 class PreparerFirmGrp_(BaseModel):
-    PreparerFirmEIN: str
+    # Some filings omit PreparerFirmEIN; make optional
+    PreparerFirmEIN: Optional[str] = None
     PreparerFirmName: PreparerFirmName_
     PreparerUSAddress: Address_
 
@@ -211,7 +212,8 @@ class IRS990TScheduleA_(BaseModel):
 class Form990PartVIISectionAGrp_(BaseModel):
     PersonNm: str
     TitleTxt: str
-    AverageHoursPerWeekRt: Union[str, float]
+    # Some filings omit AverageHoursPerWeekRt; make optional
+    AverageHoursPerWeekRt: Optional[Union[str, float]] = None
     AverageHoursPerWeekRltdOrgRt: Optional[Union[str, float]] = None
     IndividualTrusteeOrDirectorInd: Optional[str] = None
     OfficerInd: Optional[str] = None

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nonprofit-networks"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tools to search, analyze, and traverse US nonprofit networks using ProPublica Nonprofit Explorer data."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -41,4 +41,5 @@ dev-dependencies = [
   "scipy>=1.15.2",
   "build>=1.2.2",
   "twine>=5.1.1",
+  "pytest>=8.4.2",
 ]
