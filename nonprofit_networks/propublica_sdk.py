@@ -2,6 +2,7 @@
 
 import os
 import json
+import hashlib
 import time
 import httpx
 import re
@@ -9,16 +10,28 @@ import zipfile
 import pandas as pd
 from io import BytesIO
 from datetime import datetime
-import xml.etree.ElementTree
+import xml.parsers.expat
 from typing import Optional, Dict, Any, List, Union
 from pydantic import BaseModel
 import xmltodict
 from bs4 import BeautifulSoup  # Import BeautifulSoup
 from .response_types import FullFiling
+from .utils import normalize_ein
 
 _DEFAULT_CONFIG_PATH = os.path.expanduser(
     "~/.propublica_sdk_files/nonprofit-explorer/cache"
 )
+
+
+def _write_atomically(path: str, content: bytes) -> None:
+    """
+    Write to a temporary file and then rename it into place, so that an
+    interrupted download never leaves a truncated file in the cache.
+    """
+    tmp_path = f"{path}.part"
+    with open(tmp_path, "wb") as f:
+        f.write(content)
+    os.replace(tmp_path, path)
 
 
 class Organization(BaseModel):
@@ -82,9 +95,10 @@ class ProPublicaClient:
         self.cache_directory = cache_directory or _DEFAULT_CONFIG_PATH
         os.makedirs(self.cache_directory, exist_ok=True)
         self._index_cache = {}  # Cache for loaded indices
+        # Set before downloading, which logs through self._debug
+        self.debug = debug
         if download_xml_indices:
             self.download_irs_indices()
-        self.debug = debug
 
     def _debug(self, *args, **kwargs):
         if self.debug:
@@ -134,8 +148,7 @@ class ProPublicaClient:
                     self._debug(f"Downloading IRS index for {year} at {url}")
                     response = httpx.get(url)
                     if response.status_code == 200:
-                        with open(index_file, "wb") as f:
-                            f.write(response.content)
+                        _write_atomically(index_file, response.content)
                 except httpx.RequestError:
                     self._debug(f"Failed to download IRS index for {year}")
                     # Skip if the file doesn't exist (e.g., future year)
@@ -280,10 +293,9 @@ class ProPublicaClient:
             self.download_irs_indices([year])
 
         if os.path.exists(index_file):
-            df = pd.read_csv(index_file)
-            # Ensure consistent string types for matching
-            df["EIN"] = df["EIN"].astype(str)
-            df["OBJECT_ID"] = df["OBJECT_ID"].astype(str)
+            # Read IDs as strings so EINs keep their leading zeros
+            df = pd.read_csv(index_file, dtype={"EIN": str, "OBJECT_ID": str})
+            df["EIN"] = df["EIN"].str.zfill(9)
             df["TAX_PERIOD"] = df["TAX_PERIOD"].astype(int)
             self._index_cache[year] = df
             return df
@@ -291,7 +303,7 @@ class ProPublicaClient:
 
     def _normalized_ein_pattern(self, ein: str | int, hyphenate: bool = False) -> str:
         """Normalize EIN pattern to XXXXXXXXX or XX-XXXXXXX format."""
-        ein = str(ein).replace("-", "")
+        ein = normalize_ein(ein)
         if hyphenate:
             return f"{ein[:2]}-{ein[2:]}"
         return ein
@@ -333,19 +345,15 @@ class ProPublicaClient:
         zip_file = os.path.join(batch_dir, f"{batch_id}.zip")
         if os.path.exists(zip_file):
             self._debug(f"Found existing ZIP file at {zip_file}")
-            with zipfile.ZipFile(zip_file) as zf:
-                if object_id:
-                    try:
-                        xml_file = next(f for f in zf.namelist() if object_id in f)
-                        zf.extract(xml_file, batch_dir)
-                        extracted_file = os.path.join(batch_dir, xml_file)
-                        with open(extracted_file, "r", encoding="utf-8") as f:
-                            xmltodict.parse(f.read())
-                        return extracted_file
-                    except (StopIteration, xml.etree.ElementTree.ParseError):
-                        pass
-                else:
+            try:
+                with zipfile.ZipFile(zip_file) as zf:
+                    if object_id:
+                        # Downloading the batch again won't add a missing filing
+                        return self._extract_filing(zf, batch_dir, object_id)
                     return batch_dir
+            except zipfile.BadZipFile:
+                self._debug(f"ZIP file at {zip_file} is corrupt, downloading again")
+                os.remove(zip_file)
 
         # Use longer timeout for large zip files
         timeout = httpx.Timeout(30.0, connect=30.0, read=None)
@@ -366,25 +374,14 @@ class ProPublicaClient:
 
                 if response.status_code == 200:
                     os.makedirs(batch_dir, exist_ok=True)
-                    with open(zip_file, "wb") as f:
-                        f.write(response.content)
-
+                    # Opening the zip first means a truncated download raises
+                    # BadZipFile and is retried instead of being cached
                     with zipfile.ZipFile(BytesIO(response.content)) as zf:
+                        _write_atomically(zip_file, response.content)
                         if object_id:
-                            try:
-                                xml_file = next(
-                                    f for f in zf.namelist() if object_id in f
-                                )
-                                zf.extract(xml_file, batch_dir)
-                                extracted_file = os.path.join(batch_dir, xml_file)
-                                with open(extracted_file, "r", encoding="utf-8") as f:
-                                    xmltodict.parse(f.read())
-                                return extracted_file
-                            except (StopIteration, xml.etree.ElementTree.ParseError):
-                                continue
-                        else:
-                            zf.extractall(batch_dir)
-                            return batch_dir
+                            return self._extract_filing(zf, batch_dir, object_id)
+                        zf.extractall(batch_dir)
+                        return batch_dir
                 elif response.status_code in {
                     429,
                     503,
@@ -400,7 +397,6 @@ class ProPublicaClient:
             except (
                 httpx.RequestError,
                 zipfile.BadZipFile,
-                xml.etree.ElementTree.ParseError,
                 IOError,
                 httpx.TimeoutException,
             ) as e:
@@ -410,6 +406,33 @@ class ProPublicaClient:
                 continue
 
         return None
+
+    def _extract_filing(
+        self, zf: zipfile.ZipFile, batch_dir: str, object_id: str
+    ) -> Optional[str]:
+        """
+        Extract a single filing from an XML batch zip and check that it parses.
+
+        Returns:
+            Path to the extracted XML file, or None if the filing is not in the
+            batch or does not parse.
+        """
+        xml_file = next((f for f in zf.namelist() if object_id in f), None)
+        if xml_file is None:
+            self._debug(f"Filing {object_id} not found in batch")
+            return None
+        zf.extract(xml_file, batch_dir)
+        extracted_file = os.path.join(batch_dir, xml_file)
+        try:
+            with open(extracted_file, "r", encoding="utf-8") as f:
+                xmltodict.parse(f.read())
+        except xml.parsers.expat.ExpatError as e:
+            # xmltodict raises ExpatError, not ElementTree's ParseError
+            self._debug(f"Failed to parse {extracted_file}: {e}")
+            # Remove it so the cache check doesn't return it next time
+            os.remove(extracted_file)
+            return None
+        return extracted_file
 
     def get_full_filing(
         self,
@@ -431,6 +454,7 @@ class ProPublicaClient:
             Dict containing the parsed XML data
             FullFiling object if as_json is False
         """
+        ein = self._normalized_ein_pattern(ein)
         year = int(year) if isinstance(year, str) else year
         month = int(month) if isinstance(month, str) else month
 
@@ -451,7 +475,7 @@ class ProPublicaClient:
             cache_file = os.path.join(cache_dir, f"{ein}-{year}-{month}.xml")
             if os.path.exists(cache_file):
                 self._debug(f"Found cached XML file at {cache_file}")
-                with open(cache_file, "r") as f:
+                with open(cache_file, "rb") as f:
                     res = xmltodict.parse(f.read())
                     if as_json:
                         return res
@@ -499,14 +523,18 @@ class ProPublicaClient:
                     os.makedirs(cache_dir, exist_ok=True)
                     cache_file = os.path.join(cache_dir, f"{ein}-{year}-{month}.xml")
                     self._debug(f"Saving XML file to cache at {cache_file}")
-                    with open(cache_file, "w") as f:
-                        f.write(response.text)
+                    _write_atomically(cache_file, response.content)
 
                     if as_json:
                         return res
                     return FullFiling(**res)
 
-        ein = self._normalized_ein_pattern(ein)
+            # Without a month there is no tax period to look up in the IRS index
+            raise ValueError(
+                f"No filing processed in {year} found on ProPublica for EIN {ein}. "
+                "Pass month= to look it up by tax period in the IRS index instead."
+            )
+
         # Get the index data for the year
         # IRS index data is listed the year after the filings
         index_data = self._get_index_data(year + 1)
@@ -543,7 +571,13 @@ class ProPublicaClient:
         )
 
     def _get_cache_path(self, endpoint: str, params: Dict[str, Any]) -> str:
-        filename = f"{endpoint}_{hash(frozenset(params.items()))}.json"
+        # hash() of a str changes between Python processes, so use a stable digest
+        params_digest = hashlib.sha256(
+            json.dumps(params, sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()[:16]
+        # Endpoints like "organizations/{ein}.json" contain slashes
+        safe_endpoint = endpoint.replace("/", "_")
+        filename = f"{safe_endpoint}_{params_digest}.json"
         return (
             os.path.join(self.cache_directory, filename)
             if self.cache_directory
@@ -579,7 +613,14 @@ class ProPublicaClient:
             SearchResponse: An object containing the search results.
         """
         params = {"q": query, "page": page}
-        data = self._get("search.json", params)
+        try:
+            data = self._get("search.json", params)
+        except httpx.HTTPStatusError as e:
+            # The API answers a search with no results with a 404, but the body
+            # is still a normal (empty) search response
+            if e.response.status_code != 404:
+                raise
+            data = e.response.json()
         return SearchResponse(**data)
 
     def search(
@@ -597,7 +638,8 @@ class ProPublicaClient:
         # Depagination:
         page = 0
         results = self._paginated_search(query, page)
-        while results.cur_page < results.num_pages:
+        # cur_page counts from 0, so the last page is num_pages - 1
+        while results.cur_page + 1 < results.num_pages:
             page += 1
             next_results = self._paginated_search(query, page)
             results.organizations.extend(next_results.organizations)
@@ -628,5 +670,4 @@ class ProPublicaClient:
         params = {}
         data = self._get(f"organizations/{ein}.json", params)
         filings = data.get("filings_with_data", [])
-        print(filings)
         return [Filing(**filing) for filing in filings]
