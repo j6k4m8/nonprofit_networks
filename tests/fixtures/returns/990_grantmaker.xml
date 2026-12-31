@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented return: every name, EIN and address is made up. -->
+<Return xmlns="http://www.irs.gov/efile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.irs.gov/efile" returnVersion="2023v5.0">
+  <ReturnHeader binaryAttachmentCnt="0">
+    <ReturnTs>2025-05-14T09:30:00-05:00</ReturnTs>
+    <TaxPeriodEndDt>2024-06-30</TaxPeriodEndDt>
+    <ReturnTypeCd>990</ReturnTypeCd>
+    <TaxPeriodBeginDt>2023-07-01</TaxPeriodBeginDt>
+    <Filer>
+      <EIN>000000001</EIN>
+      <BusinessName>
+        <BusinessNameLine1Txt>EXAMPLE GIVING FUND FOR</BusinessNameLine1Txt>
+        <BusinessNameLine2Txt>COMMUNITY TESTING INC</BusinessNameLine2Txt>
+      </BusinessName>
+      <BusinessNameControlTxt>TEST</BusinessNameControlTxt>
+      <PhoneNum>5555550100</PhoneNum>
+      <USAddress>
+        <AddressLine1Txt>1 Placeholder Way</AddressLine1Txt>
+        <CityNm>Springfield</CityNm>
+        <StateAbbreviationCd>IL</StateAbbreviationCd>
+        <ZIPCd>62701</ZIPCd>
+      </USAddress>
+    </Filer>
+    <BusinessOfficerGrp>
+      <PersonNm>Quill Testerman</PersonNm>
+      <PersonTitleTxt>Treasurer</PersonTitleTxt>
+      <PhoneNum>5555550101</PhoneNum>
+      <SignatureDt>2025-05-10</SignatureDt>
+    </BusinessOfficerGrp>
+    <AdditionalFilerInformation>
+      <TrustedCustomerGrp>
+        <TrustedCustomerCd>0</TrustedCustomerCd>
+      </TrustedCustomerGrp>
+    </AdditionalFilerInformation>
+    <TaxYr>2023</TaxYr>
+    <BuildTS>2024-01-01 00:00:00Z</BuildTS>
+  </ReturnHeader>
+  <ReturnData documentCnt="6">
+    <IRS990 documentId="IRS990" referenceDocumentId="IRS990ScheduleO">
+      <PrincipalOfcrBusinessName>
+        <BusinessNameLine1Txt>EXAMPLE TRUSTEES LLC</BusinessNameLine1Txt>
+      </PrincipalOfcrBusinessName>
+      <GrossReceiptsAmt>9100000</GrossReceiptsAmt>
+      <Organization501cInd organization501cTypeTxt="4">X</Organization501cInd>
+      <FormationYr>1999</FormationYr>
+      <LegalDomicileStateCd>IL</LegalDomicileStateCd>
+      <ActivityOrMissionDesc>TO FUND INVENTED PROJECTS</ActivityOrMissionDesc>
+      <VotingMembersGoverningBodyCnt>3</VotingMembersGoverningBodyCnt>
+      <VotingMembersIndependentCnt>2</VotingMembersIndependentCnt>
+      <TotalEmployeeCnt>4</TotalEmployeeCnt>
+      <CYContributionsGrantsAmt>8999500</CYContributionsGrantsAmt>
+      <CYProgramServiceRevenueAmt>300</CYProgramServiceRevenueAmt>
+      <CYInvestmentIncomeAmt>200</CYInvestmentIncomeAmt>
+      <CYOtherRevenueAmt>0</CYOtherRevenueAmt>
+      <PYTotalRevenueAmt>1910664</PYTotalRevenueAmt>
+      <CYTotalRevenueAmt>9000000</CYTotalRevenueAmt>
+      <CYGrantsAndSimilarPaidAmt>7075000</CYGrantsAndSimilarPaidAmt>
+      <CYBenefitsPaidToMembersAmt>0</CYBenefitsPaidToMembersAmt>
+      <CYSalariesCompEmpBnftPaidAmt>250000</CYSalariesCompEmpBnftPaidAmt>
+      <CYTotalProfFndrsngExpnsAmt>0</CYTotalProfFndrsngExpnsAmt>
+      <CYTotalFundraisingExpenseAmt>1000</CYTotalFundraisingExpenseAmt>
+      <CYOtherExpensesAmt>5000</CYOtherExpensesAmt>
+      <CYTotalExpensesAmt>8000000</CYTotalExpensesAmt>
+      <CYRevenuesLessExpensesAmt>1000000</CYRevenuesLessExpensesAmt>
+      <TotalAssetsEOYAmt>12346678</TotalAssetsEOYAmt>
+      <TotalLiabilitiesEOYAmt>1000</TotalLiabilitiesEOYAmt>
+      <NetAssetsOrFundBalancesEOYAmt>12345678</NetAssetsOrFundBalancesEOYAmt>
+      <BusinessRlnWithOfficerEntInd referenceDocumentId="IRS990ScheduleL">true</BusinessRlnWithOfficerEntInd>
+      <Form990PartVIISectionAGrp>
+        <PersonNm>Marigold Placeholder</PersonNm>
+        <TitleTxt>President</TitleTxt>
+        <AverageHoursPerWeekRt>40.00</AverageHoursPerWeekRt>
+        <AverageHoursPerWeekRltdOrgRt>2.50</AverageHoursPerWeekRltdOrgRt>
+        <OfficerInd>X</OfficerInd>
+        <ReportableCompFromOrgAmt>150000</ReportableCompFromOrgAmt>
+        <ReportableCompFromRltdOrgAmt>2000</ReportableCompFromRltdOrgAmt>
+        <OtherCompensationAmt>18000</OtherCompensationAmt>
+      </Form990PartVIISectionAGrp>
+      <Form990PartVIISectionAGrp>
+        <BusinessName>
+          <BusinessNameLine1Txt>EXAMPLE TRUST COMPANY</BusinessNameLine1Txt>
+          <BusinessNameLine2Txt>OF NOWHERE</BusinessNameLine2Txt>
+        </BusinessName>
+        <TitleTxt>Trustee</TitleTxt>
+        <InstitutionalTrusteeInd>X</InstitutionalTrusteeInd>
+        <ReportableCompFromOrgAmt>25000</ReportableCompFromOrgAmt>
+        <ReportableCompFromRltdOrgAmt>0</ReportableCompFromRltdOrgAmt>
+        <OtherCompensationAmt>0</OtherCompensationAmt>
+      </Form990PartVIISectionAGrp>
+      <Form990PartVIISectionAGrp>
+        <PersonNm>Basil Sampleson</PersonNm>
+        <FormerOfcrDirectorTrusteeInd>X</FormerOfcrDirectorTrusteeInd>
+      </Form990PartVIISectionAGrp>
+      <ContractorCompensationGrp>
+        <ContractorName>
+          <PersonNm>NONE</PersonNm>
+        </ContractorName>
+      </ContractorCompensationGrp>
+      <ProgramServiceRevenueGrp>
+        <Desc>WORKSHOP FEES</Desc>
+        <TotalRevenueColumnAmt>300</TotalRevenueColumnAmt>
+      </ProgramServiceRevenueGrp>
+      <TotalRevenueGrp>
+        <TotalRevenueColumnAmt>9000000</TotalRevenueColumnAmt>
+        <RelatedOrExemptFuncIncomeAmt>300</RelatedOrExemptFuncIncomeAmt>
+      </TotalRevenueGrp>
+    </IRS990>
+    <IRS990ScheduleB documentId="IRS990ScheduleB">
+      <ContributorInformationGrp>
+        <ContributorNum>1</ContributorNum>
+        <ContributorBusinessName>
+          <BusinessNameLine1Txt>RESTRICTED</BusinessNameLine1Txt>
+        </ContributorBusinessName>
+        <TotalContributionsAmt>RESTRICTED</TotalContributionsAmt>
+      </ContributorInformationGrp>
+    </IRS990ScheduleB>
+    <IRS990ScheduleD documentId="IRS990ScheduleD">
+      <LandGrp>
+        <BookValueAmt>70000</BookValueAmt>
+      </LandGrp>
+      <EquipmentGrp/>
+      <TotalBookValueLandBuildingsAmt>70000</TotalBookValueLandBuildingsAmt>
+    </IRS990ScheduleD>
+    <IRS990ScheduleF documentId="IRS990ScheduleF">
+      <GrantsToOrgOutsideUSGrp>
+        <RegionTxt>Europe</RegionTxt>
+        <PurposeOfGrantTxt>GENERAL SUPPORT</PurposeOfGrantTxt>
+        <CashGrantAmt>61000</CashGrantAmt>
+        <MannerOfCashDisbursementTxt>WIRE</MannerOfCashDisbursementTxt>
+      </GrantsToOrgOutsideUSGrp>
+      <ForeignIndividualsGrantsGrp>
+        <TypeOfAssistanceTxt>TRAVEL AWARDS</TypeOfAssistanceTxt>
+        <RegionTxt>Europe</RegionTxt>
+        <RecipientCnt>3</RecipientCnt>
+        <CashGrantAmt>4000</CashGrantAmt>
+      </ForeignIndividualsGrantsGrp>
+    </IRS990ScheduleF>
+    <IRS990ScheduleI documentId="IRS990ScheduleI">
+      <GrantRecordsMaintainedInd>true</GrantRecordsMaintainedInd>
+      <RecipientTable>
+        <RecipientBusinessName>
+          <BusinessNameLine1Txt>SAMPLE COUNTY FOOD PANTRY</BusinessNameLine1Txt>
+          <BusinessNameLine2Txt>OF THE PLAINS</BusinessNameLine2Txt>
+        </RecipientBusinessName>
+        <USAddress>
+          <AddressLine1Txt>22 Fictional Rd</AddressLine1Txt>
+          <CityNm>Peoria</CityNm>
+          <StateAbbreviationCd>IL</StateAbbreviationCd>
+          <ZIPCd>61602</ZIPCd>
+        </USAddress>
+        <RecipientEIN>000000011</RecipientEIN>
+        <IRCSectionDesc>501(C)(3)</IRCSectionDesc>
+        <CashGrantAmt>5000000</CashGrantAmt>
+        <NonCashAssistanceAmt>0</NonCashAssistanceAmt>
+        <PurposeOfGrantTxt>GENERAL SUPPORT</PurposeOfGrantTxt>
+      </RecipientTable>
+      <RecipientTable>
+        <RecipientBusinessName>
+          <BusinessNameLine1Txt>SAMPLE LAND CONSERVANCY</BusinessNameLine1Txt>
+        </RecipientBusinessName>
+        <USAddress>
+          <AddressLine1Txt>23 Fictional Rd</AddressLine1Txt>
+          <CityNm>Peoria</CityNm>
+          <StateAbbreviationCd>IL</StateAbbreviationCd>
+          <ZIPCd>61602</ZIPCd>
+        </USAddress>
+        <RecipientEIN>000000012</RecipientEIN>
+        <IRCSectionDesc>501(C)(3)</IRCSectionDesc>
+        <NonCashAssistanceAmt>2000000</NonCashAssistanceAmt>
+        <ValuationMethodUsedDesc>FMV</ValuationMethodUsedDesc>
+        <NonCashAssistanceDesc>SECURITIES</NonCashAssistanceDesc>
+        <PurposeOfGrantTxt>ENDOWMENT</PurposeOfGrantTxt>
+      </RecipientTable>
+      <RecipientTable/>
+      <RecipientTable>
+        <RecipientBusinessName>
+          <BusinessNameLine1Txt>VILLAGE OF EXAMPLETON</BusinessNameLine1Txt>
+        </RecipientBusinessName>
+        <ForeignAddress>
+          <AddressLine1Txt>5 Rue Imaginaire</AddressLine1Txt>
+          <CityNm>Quelquepart</CityNm>
+          <CountryCd>CA</CountryCd>
+        </ForeignAddress>
+        <CashGrantAmt>75000</CashGrantAmt>
+      </RecipientTable>
+      <SupplementalInformationDetail>
+        <FormAndLineReferenceDesc>PART I, LINE 2</FormAndLineReferenceDesc>
+        <ExplanationTxt>GRANTEES REPORT YEARLY.</ExplanationTxt>
+      </SupplementalInformationDetail>
+    </IRS990ScheduleI>
+    <IRS990ScheduleR documentId="IRS990ScheduleR">
+      <IdDisregardedEntitiesGrp>
+        <DisregardedEntityName>
+          <BusinessNameLine1Txt>EXAMPLE FUND UK LTD</BusinessNameLine1Txt>
+        </DisregardedEntityName>
+        <ForeignAddress>
+          <AddressLine1Txt>6 Nonesuch Lane</AddressLine1Txt>
+          <CityNm>London</CityNm>
+          <CountryCd>UK</CountryCd>
+        </ForeignAddress>
+        <PrimaryActivitiesTxt>GRANTMAKING</PrimaryActivitiesTxt>
+        <TotalIncomeAmt>1200</TotalIncomeAmt>
+      </IdDisregardedEntitiesGrp>
+      <IdRelatedTaxExemptOrgGrp>
+        <DisregardedEntityName>
+          <BusinessNameLine1Txt>EXAMPLE GIVING FUND ACTION</BusinessNameLine1Txt>
+        </DisregardedEntityName>
+        <USAddress>
+          <AddressLine1Txt>1 Placeholder Way</AddressLine1Txt>
+          <CityNm>Springfield</CityNm>
+          <StateAbbreviationCd>IL</StateAbbreviationCd>
+          <ZIPCd>62701</ZIPCd>
+        </USAddress>
+        <EIN>000000013</EIN>
+        <ExemptCodeSectionTxt>501(C)(4)</ExemptCodeSectionTxt>
+        <ControlledOrganizationInd>true</ControlledOrganizationInd>
+      </IdRelatedTaxExemptOrgGrp>
+      <TransactionsRelatedOrgGrp>
+        <OtherOrganizationName>
+          <BusinessNameLine1Txt>EXAMPLE GIVING FUND ACTION</BusinessNameLine1Txt>
+        </OtherOrganizationName>
+        <TransactionTypeTxt>B</TransactionTypeTxt>
+        <InvolvedAmt>88000</InvolvedAmt>
+        <MethodOfAmountDeterminationTxt>CASH</MethodOfAmountDeterminationTxt>
+      </TransactionsRelatedOrgGrp>
+    </IRS990ScheduleR>
+  </ReturnData>
+</Return>

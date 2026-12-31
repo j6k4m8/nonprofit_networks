@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented return: every name, EIN and address is made up. -->
+<Return xmlns="http://www.irs.gov/efile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.irs.gov/efile" returnVersion="2023v6.0">
+  <ReturnHeader binaryAttachmentCnt="0">
+    <ReturnTs>2024-05-14T09:30:00-05:00</ReturnTs>
+    <TaxPeriodEndDt>2023-12-31</TaxPeriodEndDt>
+    <ReturnTypeCd>990PF</ReturnTypeCd>
+    <TaxPeriodBeginDt>2023-01-01</TaxPeriodBeginDt>
+    <Filer>
+      <EIN>000000005</EIN>
+      <BusinessName>
+        <BusinessNameLine1Txt>MADEUP FAMILY FOUNDATION</BusinessNameLine1Txt>
+      </BusinessName>
+      <BusinessNameControlTxt>TEST</BusinessNameControlTxt>
+      <PhoneNum>5555550100</PhoneNum>
+      <USAddress>
+        <AddressLine1Txt>10 Notional Ave</AddressLine1Txt>
+        <CityNm>Austin</CityNm>
+        <StateAbbreviationCd>TX</StateAbbreviationCd>
+        <ZIPCd>78701</ZIPCd>
+      </USAddress>
+    </Filer>
+    <BusinessOfficerGrp>
+      <PersonNm>Quill Testerman</PersonNm>
+      <PersonTitleTxt>Treasurer</PersonTitleTxt>
+      <PhoneNum>5555550101</PhoneNum>
+      <SignatureDt>2024-05-10</SignatureDt>
+    </BusinessOfficerGrp>
+    <TaxYr>2023</TaxYr>
+    <BuildTS>2024-01-01 00:00:00Z</BuildTS>
+  </ReturnHeader>
+  <ReturnData documentCnt="1">
+    <IRS990PF documentId="IRS990PF">
+      <FMVAssetsEOYAmt>2500000</FMVAssetsEOYAmt>
+      <AnalysisOfRevenueAndExpenses>
+        <OtherIncomeRevAndExpnssAmt referenceDocumentId="OtherIncomeSchedule2">250</OtherIncomeRevAndExpnssAmt>
+        <ContriRcvdRevAndExpnssAmt>1000</ContriRcvdRevAndExpnssAmt>
+        <TotalRevAndExpnssAmt>90000</TotalRevAndExpnssAmt>
+        <TotalNetInvstIncmAmt>80000</TotalNetInvstIncmAmt>
+        <ContriPaidRevAndExpnssAmt>48394</ContriPaidRevAndExpnssAmt>
+        <TotalExpensesRevAndExpnssAmt>118394</TotalExpensesRevAndExpnssAmt>
+        <TotalExpensesDsbrsChrtblAmt>60000</TotalExpensesDsbrsChrtblAmt>
+      </AnalysisOfRevenueAndExpenses>
+      <Form990PFBalanceSheetsGrp>
+        <TotalAssetsEOYAmt>2000000</TotalAssetsEOYAmt>
+        <TotalLiabilitiesEOYAmt>1000</TotalLiabilitiesEOYAmt>
+        <TotNetAstOrFundBalancesEOYAmt>1999000</TotNetAstOrFundBalancesEOYAmt>
+      </Form990PFBalanceSheetsGrp>
+      <OfficerDirTrstKeyEmplInfoGrp>
+        <OfficerDirTrstKeyEmplGrp>
+          <PersonNm referenceDocumentId="CompensationExplanation">Hazel Madeup</PersonNm>
+          <USAddress>
+            <AddressLine1Txt>10 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </USAddress>
+          <TitleTxt>Trustee</TitleTxt>
+          <AverageHrsPerWkDevotedToPosRt>5.00</AverageHrsPerWkDevotedToPosRt>
+          <CompensationAmt>30000</CompensationAmt>
+          <EmployeeBenefitProgramAmt>0</EmployeeBenefitProgramAmt>
+          <ExpenseAccountOtherAllwncAmt>750</ExpenseAccountOtherAllwncAmt>
+        </OfficerDirTrstKeyEmplGrp>
+        <OfficerDirTrstKeyEmplGrp>
+          <BusinessName>
+            <BusinessNameLine1Txt>EXAMPLE BANK NA</BusinessNameLine1Txt>
+          </BusinessName>
+          <USAddress>
+            <AddressLine1Txt>11 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </USAddress>
+          <TitleTxt>Corporate Trustee</TitleTxt>
+          <AverageHrsPerWkDevotedToPosRt>1.00</AverageHrsPerWkDevotedToPosRt>
+          <CompensationAmt>12000</CompensationAmt>
+        </OfficerDirTrstKeyEmplGrp>
+        <CompensationHighestPaidEmplGrp>
+          <PersonNm>Alder Fictive</PersonNm>
+          <USAddress>
+            <AddressLine1Txt>12 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </USAddress>
+          <TitleTxt>Program Officer</TitleTxt>
+          <AverageHrsPerWkDevotedToPosRt>40.00</AverageHrsPerWkDevotedToPosRt>
+          <CompensationAmt>70000</CompensationAmt>
+          <EmployeeBenefitsAmt>8000</EmployeeBenefitsAmt>
+          <ExpenseAccountAmt>100</ExpenseAccountAmt>
+        </CompensationHighestPaidEmplGrp>
+        <CompensationOfHghstPdCntrctGrp>
+          <PersonNm>Linden Mockup</PersonNm>
+          <USAddress>
+            <AddressLine1Txt>13 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </USAddress>
+          <ServiceTypeTxt>LEGAL</ServiceTypeTxt>
+          <CompensationAmt>55000</CompensationAmt>
+        </CompensationOfHghstPdCntrctGrp>
+      </OfficerDirTrstKeyEmplInfoGrp>
+      <SupplementaryInformationGrp>
+        <ContributingManagerNm>Hazel Madeup</ContributingManagerNm>
+        <ContributingManagerNm>Alder Fictive</ContributingManagerNm>
+        <GrantOrContributionPdDurYrGrp>
+          <RecipientBusinessName>
+            <BusinessNameLine1Txt>EXAMPLE CHILDRENS</BusinessNameLine1Txt>
+            <BusinessNameLine2Txt>THEATRE</BusinessNameLine2Txt>
+          </RecipientBusinessName>
+          <RecipientUSAddress>
+            <AddressLine1Txt>14 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </RecipientUSAddress>
+          <RecipientRelationshipTxt>NONE</RecipientRelationshipTxt>
+          <RecipientFoundationStatusTxt>PC</RecipientFoundationStatusTxt>
+          <GrantOrContributionPurposeTxt>NEW STAGE</GrantOrContributionPurposeTxt>
+          <Amt>37394</Amt>
+        </GrantOrContributionPdDurYrGrp>
+        <GrantOrContributionPdDurYrGrp>
+          <RecipientPersonNm>Tansy Notreal</RecipientPersonNm>
+          <RecipientUSAddress>
+            <AddressLine1Txt>15 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </RecipientUSAddress>
+          <RecipientFoundationStatusTxt>I</RecipientFoundationStatusTxt>
+          <GrantOrContributionPurposeTxt>SCHOLARSHIP</GrantOrContributionPurposeTxt>
+          <Amt>1000</Amt>
+        </GrantOrContributionPdDurYrGrp>
+        <GrantOrContributionPdDurYrGrp>
+          <RecipientBusinessName>
+            <BusinessNameLine1Txt>EXAMPLE RELIEF INTERNATIONAL</BusinessNameLine1Txt>
+          </RecipientBusinessName>
+          <RecipientForeignAddress>
+            <AddressLine1Txt>16 Imaginary Row</AddressLine1Txt>
+            <CityNm>Nairobi</CityNm>
+            <CountryCd>KE</CountryCd>
+          </RecipientForeignAddress>
+          <RecipientFoundationStatusTxt>NC</RecipientFoundationStatusTxt>
+          <GrantOrContributionPurposeTxt>WELLS</GrantOrContributionPurposeTxt>
+          <Amt>10000</Amt>
+        </GrantOrContributionPdDurYrGrp>
+        <TotalGrantOrContriPdDurYrAmt>48394</TotalGrantOrContriPdDurYrAmt>
+        <GrantOrContriApprvForFutGrp>
+          <RecipientBusinessName>
+            <BusinessNameLine1Txt>EXAMPLE CHILDRENS</BusinessNameLine1Txt>
+            <BusinessNameLine2Txt>THEATRE</BusinessNameLine2Txt>
+          </RecipientBusinessName>
+          <RecipientUSAddress>
+            <AddressLine1Txt>14 Notional Ave</AddressLine1Txt>
+            <CityNm>Austin</CityNm>
+            <StateAbbreviationCd>TX</StateAbbreviationCd>
+            <ZIPCd>78701</ZIPCd>
+          </RecipientUSAddress>
+          <RecipientFoundationStatusTxt>PC</RecipientFoundationStatusTxt>
+          <GrantOrContributionPurposeTxt>SECOND STAGE</GrantOrContributionPurposeTxt>
+          <Amt>20000</Amt>
+        </GrantOrContriApprvForFutGrp>
+        <TotalGrantOrContriApprvFutAmt>20000</TotalGrantOrContriApprvFutAmt>
+      </SupplementaryInformationGrp>
+      <TrnsfrTransRlnNonchrtblEOGrp>
+        <TransferScheduleDetail>
+          <LineNumberTxt>1a(1)</LineNumberTxt>
+          <InvolvedAmt>2500</InvolvedAmt>
+          <NoncharitableExemptOrgName>
+            <BusinessNameLine1Txt>MADEUP CIVIC LEAGUE</BusinessNameLine1Txt>
+          </NoncharitableExemptOrgName>
+          <TransfersTransAndShrArrngmDesc>CASH GIFT</TransfersTransAndShrArrngmDesc>
+        </TransferScheduleDetail>
+        <RelationshipScheduleDetail>
+          <OrganizationBusinessName>
+            <BusinessNameLine1Txt>MADEUP CIVIC LEAGUE</BusinessNameLine1Txt>
+          </OrganizationBusinessName>
+          <OrganizationTypeDesc>501(C)(4)</OrganizationTypeDesc>
+          <RelationshipDescriptionTxt>SHARED BOARD</RelationshipDescriptionTxt>
+        </RelationshipScheduleDetail>
+      </TrnsfrTransRlnNonchrtblEOGrp>
+    </IRS990PF>
+  </ReturnData>
+</Return>

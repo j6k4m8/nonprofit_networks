@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented return: every name, EIN and address is made up. -->
+<Return xmlns="http://www.irs.gov/efile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.irs.gov/efile" returnVersion="2023v5.0">
+  <ReturnHeader binaryAttachmentCnt="0">
+    <ReturnTs>2024-05-14T09:30:00-05:00</ReturnTs>
+    <TaxPeriodEndDt>2023-12-31</TaxPeriodEndDt>
+    <PreparerFirmGrp>
+      <PreparerFirmName>
+        <BusinessNameLine1Txt>EXAMPLE LEDGER LLP</BusinessNameLine1Txt>
+      </PreparerFirmName>
+      <PreparerUSAddress>
+        <AddressLine1Txt>9 Sample Plaza</AddressLine1Txt>
+        <CityNm>Springfield</CityNm>
+        <StateAbbreviationCd>IL</StateAbbreviationCd>
+        <ZIPCd>62701</ZIPCd>
+      </PreparerUSAddress>
+    </PreparerFirmGrp>
+    <ReturnTypeCd>990T</ReturnTypeCd>
+    <TaxPeriodBeginDt>2023-01-01</TaxPeriodBeginDt>
+    <Filer>
+      <EIN>000000007</EIN>
+      <BusinessName>
+        <BusinessNameLine1Txt>EXAMPLE CATHEDRAL</BusinessNameLine1Txt>
+      </BusinessName>
+      <BusinessNameControlTxt>TEST</BusinessNameControlTxt>
+      <PhoneNum>5555550100</PhoneNum>
+      <USAddress>
+        <AddressLine1Txt>19 Mock Turnpike</AddressLine1Txt>
+        <CityNm>Tulsa</CityNm>
+        <StateAbbreviationCd>OK</StateAbbreviationCd>
+        <ZIPCd>74103</ZIPCd>
+      </USAddress>
+    </Filer>
+    <BusinessOfficerGrp>
+      <PersonNm>Quill Testerman</PersonNm>
+      <PersonTitleTxt>Treasurer</PersonTitleTxt>
+      <PhoneNum>5555550101</PhoneNum>
+      <SignatureDt>2024-05-10</SignatureDt>
+    </BusinessOfficerGrp>
+    <PreparerPersonGrp>
+      <PreparerPersonNm>Abacus Exampleton</PreparerPersonNm>
+      <PTIN>P00000000</PTIN>
+      <PhoneNum>5555550102</PhoneNum>
+    </PreparerPersonGrp>
+    <AdditionalFilerInformation>
+      <TrustedCustomerGrp>
+        <TrustedCustomerCd>0</TrustedCustomerCd>
+        <AuthenticationAssuranceLevelCd>AAL2</AuthenticationAssuranceLevelCd>
+        <IdentityAssuranceLevelCd>IAL2</IdentityAssuranceLevelCd>
+      </TrustedCustomerGrp>
+    </AdditionalFilerInformation>
+    <TaxYr>2023</TaxYr>
+    <BuildTS>2024-01-01 00:00:00Z</BuildTS>
+  </ReturnHeader>
+  <ReturnData documentCnt="3">
+    <IRS990T documentId="IRS990T">
+      <BookValueAssetsEOYAmt>900000</BookValueAssetsEOYAmt>
+      <Organization501IndicatorGrp>
+        <Organization501Ind>X</Organization501Ind>
+        <Organization501cTypeTxt>3</Organization501cTypeTxt>
+      </Organization501IndicatorGrp>
+      <ForeignCountryCd>CA</ForeignCountryCd>
+      <ForeignCountryCd>MX</ForeignCountryCd>
+      <Post2017NOLCarryoverGrp>
+        <PrincipalBusinessActivityCd>531120</PrincipalBusinessActivityCd>
+        <AvlblPost2017NOLCarryoverAmt>300</AvlblPost2017NOLCarryoverAmt>
+      </Post2017NOLCarryoverGrp>
+      <Post2017NOLCarryoverGrp>
+        <PrincipalBusinessActivityCd>541800</PrincipalBusinessActivityCd>
+        <AvlblPost2017NOLCarryoverAmt>400</AvlblPost2017NOLCarryoverAmt>
+      </Post2017NOLCarryoverGrp>
+      <NetOperatingLossDeductionAmt referenceDocumentId="STMT3">120</NetOperatingLossDeductionAmt>
+      <TotalUBTIAmt>3880</TotalUBTIAmt>
+      <TotalTaxAmt>815</TotalTaxAmt>
+    </IRS990T>
+    <IRS990TScheduleA documentId="IRS990TScheduleA1">
+      <PrincipalBusinessActivityCd>531120</PrincipalBusinessActivityCd>
+      <SequenceReferenceNum>1</SequenceReferenceNum>
+      <SequenceTotalNum>2</SequenceTotalNum>
+      <TradeOrBusinessDesc>RENTALS</TradeOrBusinessDesc>
+      <TotUnrltTrdBusIncmAmt>5000</TotUnrltTrdBusIncmAmt>
+      <TotUnrltTrdBusIncmExpnssAmt>1000</TotUnrltTrdBusIncmExpnssAmt>
+      <TotNetUnrltTrdBusIncmAmt>4000</TotNetUnrltTrdBusIncmAmt>
+      <OtherIncomeAmt referenceDocumentId="STMT4">70</OtherIncomeAmt>
+      <NetOperatingLossDeductionAmt referenceDocumentId="STMT5">120</NetOperatingLossDeductionAmt>
+      <RentIncomePropertyGrp>
+        <USAddress>
+          <AddressLine1Txt>20 Mock Turnpike</AddressLine1Txt>
+          <CityNm>Tulsa</CityNm>
+          <StateAbbreviationCd>OK</StateAbbreviationCd>
+          <ZIPCd>74103</ZIPCd>
+        </USAddress>
+        <RentRealPersonalPropertyAmt>3000</RentRealPersonalPropertyAmt>
+        <TotalRentsByPropertyAmt>3000</TotalRentsByPropertyAmt>
+        <DeductionsConnectedRentIncmAmt referenceDocumentId="STMT1">300</DeductionsConnectedRentIncmAmt>
+      </RentIncomePropertyGrp>
+      <RentIncomePropertyGrp>
+        <USAddress>
+          <AddressLine1Txt>21 Mock Turnpike</AddressLine1Txt>
+          <CityNm>Tulsa</CityNm>
+          <StateAbbreviationCd>OK</StateAbbreviationCd>
+          <ZIPCd>74103</ZIPCd>
+        </USAddress>
+        <RentRealPersonalPropertyAmt>2000</RentRealPersonalPropertyAmt>
+        <TotalRentsByPropertyAmt>2000</TotalRentsByPropertyAmt>
+        <DeductionsConnectedRentIncmAmt referenceDocumentId="STMT1">200</DeductionsConnectedRentIncmAmt>
+      </RentIncomePropertyGrp>
+    </IRS990TScheduleA>
+    <IRS990TScheduleA documentId="IRS990TScheduleA2">
+      <PrincipalBusinessActivityCd>531120</PrincipalBusinessActivityCd>
+      <SequenceReferenceNum>2</SequenceReferenceNum>
+      <SequenceTotalNum>2</SequenceTotalNum>
+      <TradeOrBusinessDesc>RENTALS</TradeOrBusinessDesc>
+      <TotUnrltTrdBusIncmAmt>5000</TotUnrltTrdBusIncmAmt>
+      <TotUnrltTrdBusIncmExpnssAmt>1000</TotUnrltTrdBusIncmExpnssAmt>
+      <TotNetUnrltTrdBusIncmAmt>4000</TotNetUnrltTrdBusIncmAmt>
+      <OtherDeductionsAmt>15</OtherDeductionsAmt>
+      <RentIncomePropertyGrp>
+        <USAddress>
+          <AddressLine1Txt>22 Mock Turnpike</AddressLine1Txt>
+          <CityNm>Tulsa</CityNm>
+          <StateAbbreviationCd>OK</StateAbbreviationCd>
+          <ZIPCd>74103</ZIPCd>
+        </USAddress>
+        <RentRealPersonalPropertyAmt>1000</RentRealPersonalPropertyAmt>
+        <TotalRentsByPropertyAmt>1000</TotalRentsByPropertyAmt>
+        <DeductionsConnectedRentIncmAmt referenceDocumentId="STMT1">100</DeductionsConnectedRentIncmAmt>
+      </RentIncomePropertyGrp>
+    </IRS990TScheduleA>
+  </ReturnData>
+</Return>

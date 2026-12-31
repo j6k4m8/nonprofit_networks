@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented return: every name, EIN and address is made up. -->
+<Return xmlns="http://www.irs.gov/efile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.irs.gov/efile" returnVersion="2020v4.0">
+  <ReturnHeader binaryAttachmentCnt="0">
+    <ReturnTs>2021-05-14T09:30:00-05:00</ReturnTs>
+    <TaxPeriodEndDt>2020-12-31</TaxPeriodEndDt>
+    <ReturnTypeCd>990T</ReturnTypeCd>
+    <TaxPeriodBeginDt>2020-01-01</TaxPeriodBeginDt>
+    <Filer>
+      <EIN>000000006</EIN>
+      <BusinessName>
+        <BusinessNameLine1Txt>EXAMPLE CHAPEL</BusinessNameLine1Txt>
+      </BusinessName>
+      <BusinessNameControlTxt>TEST</BusinessNameControlTxt>
+      <PhoneNum>5555550100</PhoneNum>
+      <USAddress>
+        <AddressLine1Txt>17 Mock Turnpike</AddressLine1Txt>
+        <CityNm>Tulsa</CityNm>
+        <StateAbbreviationCd>OK</StateAbbreviationCd>
+        <ZIPCd>74103</ZIPCd>
+      </USAddress>
+    </Filer>
+    <BusinessOfficerGrp>
+      <PersonNm>Quill Testerman</PersonNm>
+      <PersonTitleTxt>Treasurer</PersonTitleTxt>
+      <PhoneNum>5555550101</PhoneNum>
+      <SignatureDt>2021-05-10</SignatureDt>
+    </BusinessOfficerGrp>
+    <TaxYr>2020</TaxYr>
+    <BuildTS>2024-01-01 00:00:00Z</BuildTS>
+  </ReturnHeader>
+  <ReturnData documentCnt="2">
+    <IRS990T documentId="IRS990T">
+      <Organization501IndicatorGrp>
+        <Organization501Ind>X</Organization501Ind>
+        <Organization501cTypeTxt>3</Organization501cTypeTxt>
+      </Organization501IndicatorGrp>
+      <BooksInCareOfDetail>
+        <BusinessName>
+          <BusinessNameLine1Txt>EXAMPLE CHAPEL</BusinessNameLine1Txt>
+        </BusinessName>
+        <USAddress>
+          <AddressLine1Txt>17 Mock Turnpike</AddressLine1Txt>
+          <CityNm>Tulsa</CityNm>
+          <StateAbbreviationCd>OK</StateAbbreviationCd>
+          <ZIPCd>74103</ZIPCd>
+        </USAddress>
+        <PhoneNum>5555550103</PhoneNum>
+      </BooksInCareOfDetail>
+      <Form990TScheduleAAttachedCnt referenceDocumentId="IRS990TScheduleA1">1</Form990TScheduleAAttachedCnt>
+      <NetOperatingLossDeductionAmt>0</NetOperatingLossDeductionAmt>
+      <SpecificDeductionAmt referenceDocumentId="STMT2" referenceDocumentName="GeneralExplanationAttachment">1000</SpecificDeductionAmt>
+      <TotalUBTIAmt>0</TotalUBTIAmt>
+    </IRS990T>
+    <IRS990TScheduleA documentId="IRS990TScheduleA1">
+      <PrincipalBusinessActivityCd>531120</PrincipalBusinessActivityCd>
+      <SequenceReferenceNum>1</SequenceReferenceNum>
+      <SequenceTotalNum>1</SequenceTotalNum>
+      <TradeOrBusinessDesc>RENTALS</TradeOrBusinessDesc>
+      <TotUnrltTrdBusIncmAmt>5000</TotUnrltTrdBusIncmAmt>
+      <TotUnrltTrdBusIncmExpnssAmt>1000</TotUnrltTrdBusIncmExpnssAmt>
+      <TotNetUnrltTrdBusIncmAmt>4000</TotNetUnrltTrdBusIncmAmt>
+      <RentIncomePropertyGrp>
+        <USAddress>
+          <AddressLine1Txt>18 Mock Turnpike</AddressLine1Txt>
+          <CityNm>Tulsa</CityNm>
+          <StateAbbreviationCd>OK</StateAbbreviationCd>
+          <ZIPCd>74103</ZIPCd>
+        </USAddress>
+        <RentRealPersonalPropertyAmt>5000</RentRealPersonalPropertyAmt>
+        <TotalRentsByPropertyAmt>5000</TotalRentsByPropertyAmt>
+        <DeductionsConnectedRentIncmAmt referenceDocumentId="STMT1">500</DeductionsConnectedRentIncmAmt>
+      </RentIncomePropertyGrp>
+    </IRS990TScheduleA>
+  </ReturnData>
+</Return>
