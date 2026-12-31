@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented return: every name, EIN and address is made up. -->
+<Return xmlns="http://www.irs.gov/efile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.irs.gov/efile" returnVersion="2023v4.0">
+  <ReturnHeader binaryAttachmentCnt="0">
+    <ReturnTs>2024-05-14T09:30:00-05:00</ReturnTs>
+    <TaxPeriodEndDt>2023-12-31</TaxPeriodEndDt>
+    <ReturnTypeCd>990EZ</ReturnTypeCd>
+    <TaxPeriodBeginDt>2023-01-01</TaxPeriodBeginDt>
+    <Filer>
+      <EIN>000000003</EIN>
+      <BusinessName>
+        <BusinessNameLine1Txt>EXAMPLE NEIGHBORS</BusinessNameLine1Txt>
+        <BusinessNameLine2Txt>ASSOCIATION</BusinessNameLine2Txt>
+      </BusinessName>
+      <BusinessNameControlTxt>TEST</BusinessNameControlTxt>
+      <PhoneNum>5555550100</PhoneNum>
+      <USAddress>
+        <AddressLine1Txt>3 Pretend St</AddressLine1Txt>
+        <CityNm>Dayton</CityNm>
+        <StateAbbreviationCd>OH</StateAbbreviationCd>
+        <ZIPCd>45402</ZIPCd>
+      </USAddress>
+    </Filer>
+    <BusinessOfficerGrp>
+      <PersonNm>Quill Testerman</PersonNm>
+      <PersonTitleTxt>Treasurer</PersonTitleTxt>
+      <PhoneNum>5555550101</PhoneNum>
+      <SignatureDt>2024-05-10</SignatureDt>
+    </BusinessOfficerGrp>
+    <AdditionalFilerInformation>
+      <TrustedCustomerGrp/>
+    </AdditionalFilerInformation>
+    <TaxYr>2023</TaxYr>
+    <BuildTS>2024-01-01 00:00:00Z</BuildTS>
+  </ReturnHeader>
+  <ReturnData documentCnt="2">
+    <IRS990EZ documentId="IRS990EZ">
+      <GrossReceiptsAmt>170000</GrossReceiptsAmt>
+      <ContributionsGiftsGrantsEtcAmt>160000</ContributionsGiftsGrantsEtcAmt>
+      <FundraisingGrossIncomeAmt referenceDocumentId="IRS990ScheduleG" fndrsngEventContriPrevRptAmt="1500">5773</FundraisingGrossIncomeAmt>
+      <TotalRevenueAmt>165773</TotalRevenueAmt>
+      <GrantsAndSimilarAmountsPaidAmt>9000</GrantsAndSimilarAmountsPaidAmt>
+      <TotalExpensesAmt>250015</TotalExpensesAmt>
+      <ExcessOrDeficitForYearAmt>-84242</ExcessOrDeficitForYearAmt>
+      <NetAssetsOrFundBalancesEOYAmt>42067</NetAssetsOrFundBalancesEOYAmt>
+      <NetAssetsOrFundBalancesGrp>
+        <BOYAmt>126309</BOYAmt>
+        <EOYAmt>42067</EOYAmt>
+      </NetAssetsOrFundBalancesGrp>
+      <PrimaryExemptPurposeTxt>HELPING INVENTED NEIGHBORS</PrimaryExemptPurposeTxt>
+      <OfficerDirectorTrusteeEmplGrp>
+        <PersonNm referenceDocumentId="IRS990ScheduleO">Clementine Fauxworth</PersonNm>
+        <TitleTxt>President</TitleTxt>
+        <AverageHrsPerWkDevotedToPosRt>20.00</AverageHrsPerWkDevotedToPosRt>
+        <CompensationAmt>46796</CompensationAmt>
+        <EmployeeBenefitProgramAmt>1200</EmployeeBenefitProgramAmt>
+        <ExpenseAccountOtherAllwncAmt>300</ExpenseAccountOtherAllwncAmt>
+      </OfficerDirectorTrusteeEmplGrp>
+      <OfficerDirectorTrusteeEmplGrp>
+        <BusinessName>
+          <BusinessNameLine1Txt>EXAMPLE STEWARDSHIP CO</BusinessNameLine1Txt>
+        </BusinessName>
+        <TitleTxt>Trustee</TitleTxt>
+        <AverageHrsPerWkDevotedToPosRt>1.00</AverageHrsPerWkDevotedToPosRt>
+        <CompensationAmt>0</CompensationAmt>
+      </OfficerDirectorTrusteeEmplGrp>
+      <CompensationHighestPaidEmplGrp>
+        <PersonNm>Rowan Standin</PersonNm>
+        <TitleTxt>Program Lead</TitleTxt>
+        <AverageHoursPerWeekRt>40.00</AverageHoursPerWeekRt>
+        <CompensationAmt>101000</CompensationAmt>
+        <EmployeeBenefitsAmt>9000</EmployeeBenefitsAmt>
+        <ExpenseAccountAmt>0</ExpenseAccountAmt>
+      </CompensationHighestPaidEmplGrp>
+      <CompensationOfHghstPdCntrctGrp>
+        <BusinessName>
+          <BusinessNameLine1Txt>EXAMPLE BUILDERS</BusinessNameLine1Txt>
+          <BusinessNameLine2Txt>AND SONS</BusinessNameLine2Txt>
+        </BusinessName>
+        <USAddress>
+          <AddressLine1Txt>4 Pretend St</AddressLine1Txt>
+          <CityNm>Dayton</CityNm>
+          <StateAbbreviationCd>OH</StateAbbreviationCd>
+          <ZIPCd>45402</ZIPCd>
+        </USAddress>
+        <ServiceTypeTxt>ROOFING</ServiceTypeTxt>
+        <CompensationAmt>120000</CompensationAmt>
+      </CompensationOfHghstPdCntrctGrp>
+    </IRS990EZ>
+    <IRS990ScheduleO documentId="IRS990ScheduleO">
+      <SupplementalInformationDetail>
+        <FormAndLineReferenceDesc>PART I, LINE 10</FormAndLineReferenceDesc>
+        <ExplanationTxt>GRANTS TO INVENTED BLOCK CLUBS.</ExplanationTxt>
+      </SupplementalInformationDetail>
+    </IRS990ScheduleO>
+  </ReturnData>
+</Return>

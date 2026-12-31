@@ -1,78 +1,48 @@
-# Offline tests for ProPublicaClient. httpx.get is replaced with a fake, and
-# every test uses its own cache directory, so nothing touches the network or
-# ~/.propublica_sdk_files.
+# Offline tests for the ProPublica half of ProPublicaClient: search, filings and
+# people. A fake transport answers, and every test uses its own cache directory,
+# so nothing touches the network or ~/.propublica_sdk_files. The IRS half is in
+# test_irs.py.
 
 import os
 import subprocess
 import sys
-import zipfile
-from io import BytesIO
 
 import httpx
 import pytest
 
-from nonprofit_networks import propublica_sdk
-from nonprofit_networks.propublica_sdk import ProPublicaClient
+from nonprofit_networks.errors import SourceBlockedError
+from nonprofit_networks.propublica_sdk import Organization, ProPublicaClient
 
-BATCH_ID = "2024_TEOS_XML_01A"
-OBJECT_ID = "202400000000000001"
-FILING_XML = "<Return><ReturnHeader><TaxYr>2023</TaxYr></ReturnHeader></Return>"
-INDEX_HEADER = (
-    "RETURN_ID,FILING_TYPE,EIN,TAX_PERIOD,SUB_DATE,TAXPAYER_NAME,"
-    "RETURN_TYPE,DLN,OBJECT_ID,XML_BATCH_ID"
-)
+FILING = {
+    "tax_prd_yr": 2023,
+    "tax_prd": 202312,
+    "formtype": 0,
+    "updated": "2024-06-01T00:00:00Z",
+}
 
 
-def fake_get(monkeypatch, respond):
-    """Replace httpx.get with `respond(url, params)` and record each call."""
+def make_client(cache_dir, respond):
+    """A client whose requests are answered by `respond(request)`, and its calls."""
     calls = []
 
-    def get(url, params=None, **kwargs):
-        calls.append((url, params))
-        return respond(url, params)
+    def handler(request):
+        calls.append(request)
+        return respond(request)
 
-    monkeypatch.setattr(httpx, "get", get)
-    return calls
-
-
-def response(url, status_code=200, **kwargs):
-    return httpx.Response(status_code, request=httpx.Request("GET", url), **kwargs)
+    http_client = httpx.Client(transport=httpx.MockTransport(handler))
+    return ProPublicaClient(str(cache_dir), http_client=http_client), calls
 
 
-def no_network(url, params):
-    pytest.fail(f"Unexpected request to {url}")
-
-
-def zip_bytes(files):
-    buffer = BytesIO()
-    with zipfile.ZipFile(buffer, "w") as zf:
-        for name, content in files.items():
-            zf.writestr(name, content)
-    return buffer.getvalue()
-
-
-def batch_dir(cache_dir, year=2024):
-    return os.path.join(cache_dir, "xml_files", str(year), BATCH_ID)
-
-
-def write_cached_zip(cache_dir, content):
-    os.makedirs(batch_dir(cache_dir), exist_ok=True)
-    zip_path = os.path.join(batch_dir(cache_dir), f"{BATCH_ID}.zip")
-    with open(zip_path, "wb") as f:
-        f.write(content)
-    return zip_path
-
-
-def write_index(cache_dir, year, rows):
-    index_dir = os.path.join(cache_dir, "irs_indices")
-    os.makedirs(index_dir, exist_ok=True)
-    with open(os.path.join(index_dir, f"index_{year}.csv"), "w") as f:
-        f.write("\n".join([INDEX_HEADER, *rows]) + "\n")
-
-
-def test_init_downloading_indices_does_not_crash(tmp_path, monkeypatch):
-    calls = fake_get(monkeypatch, lambda url, params: response(url, 404))
-    ProPublicaClient(cache_directory=str(tmp_path), download_xml_indices=True)
+def test_init_downloading_indices_does_not_crash(tmp_path):
+    missing = httpx.Response(302, headers={"location": "https://www.irs.gov/404"})
+    calls = []
+    transport = httpx.MockTransport(lambda request: calls.append(request) or missing)
+    with pytest.warns(UserWarning, match="no longer serves"):
+        ProPublicaClient(
+            str(tmp_path),
+            download_xml_indices=True,
+            http_client=httpx.Client(transport=transport),
+        )
     assert calls
 
 
@@ -95,169 +65,281 @@ def test_cache_path_is_stable_across_processes(tmp_path):
     assert len(paths) == 1
 
 
-def test_get_filings_is_cached(tmp_path, monkeypatch):
-    data = {
-        "filings_with_data": [
-            {
-                "tax_prd_yr": 2023,
-                "tax_prd": 202312,
-                "formtype": 0,
-                "updated": "2024-06-01T00:00:00Z",
-            }
-        ]
-    }
-    calls = fake_get(monkeypatch, lambda url, params: response(url, json=data))
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    first = client.get_filings("131624100")
-    second = client.get_filings("131624100")
-
-    assert len(calls) == 1
-    assert first == second
-    assert first[0].tax_prd == 202312
+# --- get_filings
 
 
-def test_index_keeps_leading_zeros(tmp_path, monkeypatch):
-    fake_get(monkeypatch, no_network)
-    write_index(
-        tmp_path,
-        2024,
-        [
-            f"1,EFILE,046000001,202312,2024,EXAMPLE TRUST,990PF,1,{OBJECT_ID},{BATCH_ID}",
-            # Some sources drop the leading zero; it should be restored
-            f"2,EFILE,10000002,202312,2024,EXAMPLE FUND,990,2,202400000000000002,{BATCH_ID}",
-        ],
-    )
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    index = client._get_index_data(2024)
-
-    assert list(index.EIN) == ["046000001", "010000002"]
-    assert list(index.OBJECT_ID) == [OBJECT_ID, "202400000000000002"]
+def filings_client(tmp_path, **data):
+    return make_client(tmp_path, lambda request: httpx.Response(200, json=data))
 
 
-@pytest.mark.parametrize("ein", ["046000001", "04-6000001", 46000001])
-def test_get_full_filing_finds_leading_zero_ein(tmp_path, monkeypatch, ein):
-    fake_get(monkeypatch, no_network)
-    write_index(
-        tmp_path,
-        2024,
-        [f"1,EFILE,046000001,202312,2024,EXAMPLE TRUST,990PF,1,{OBJECT_ID},{BATCH_ID}"],
-    )
-    write_cached_zip(tmp_path, zip_bytes({f"{OBJECT_ID}_public.xml": FILING_XML}))
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    filing = client.get_full_filing(ein, 2023, 12, as_json=True)
-
-    assert filing["Return"]["ReturnHeader"]["TaxYr"] == "2023"
-
-
-def test_filing_missing_from_cached_zip_is_not_downloaded_again(tmp_path, monkeypatch):
-    calls = fake_get(monkeypatch, no_network)
-    write_cached_zip(tmp_path, zip_bytes({"202400000000000099.xml": FILING_XML}))
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    assert client._download_xml_batch(2024, OBJECT_ID, BATCH_ID) is None
-    assert calls == []
-
-
-def test_corrupt_cached_zip_is_downloaded_again(tmp_path, monkeypatch):
-    good_zip = zip_bytes({f"{OBJECT_ID}_public.xml": FILING_XML})
-    calls = fake_get(monkeypatch, lambda url, params: response(url, content=good_zip))
-    zip_path = write_cached_zip(tmp_path, b"not a zip file")
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    extracted = client._download_xml_batch(2024, OBJECT_ID, BATCH_ID)
-
-    assert extracted and os.path.exists(extracted)
-    assert len(calls) == 1
-    assert zipfile.is_zipfile(zip_path)
-
-
-def test_truncated_download_is_retried_and_not_cached(tmp_path, monkeypatch):
-    monkeypatch.setattr(propublica_sdk.time, "sleep", lambda seconds: None)
-    good_zip = zip_bytes({f"{OBJECT_ID}_public.xml": FILING_XML})
-    bodies = iter([good_zip[: len(good_zip) // 2], good_zip])
-    calls = fake_get(
-        monkeypatch, lambda url, params: response(url, content=next(bodies))
-    )
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    extracted = client._download_xml_batch(2024, OBJECT_ID, BATCH_ID)
-
-    assert extracted and os.path.exists(extracted)
+def test_get_filings_is_cached_under_the_normalized_ein(tmp_path):
+    client, calls = filings_client(tmp_path, filings_with_data=[FILING])
+    answers = [client.get_filings(e) for e in ("061741162", "06-1741162", 61741162)]
+    assert [str(call.url) for call in calls] == [
+        f"{client.BASE_URL}/organizations/061741162.json"
+    ]
+    assert answers[0] == answers[1] == answers[2]
+    assert answers[0][0].tax_prd == 202312
+    client.get_filings("061741162", refresh=True)
     assert len(calls) == 2
-    zip_path = os.path.join(batch_dir(tmp_path), f"{BATCH_ID}.zip")
-    assert zipfile.is_zipfile(zip_path)
-    assert not os.path.exists(f"{zip_path}.part")
 
 
-def test_unparseable_filing_returns_none(tmp_path, monkeypatch):
-    fake_get(monkeypatch, no_network)
-    write_cached_zip(
-        tmp_path, zip_bytes({f"{OBJECT_ID}_public.xml": "<Return><Unclosed>"})
-    )
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    assert client._download_xml_batch(2024, OBJECT_ID, BATCH_ID) is None
-    # The bad file is removed so the next call doesn't return it from cache
-    assert not os.path.exists(
-        os.path.join(batch_dir(tmp_path), f"{OBJECT_ID}_public.xml")
-    )
-
-
-def test_no_month_and_no_propublica_match_raises_value_error(tmp_path, monkeypatch):
-    calls = fake_get(
-        monkeypatch,
-        lambda url, params: response(url, text="<html><body>No XML</body></html>"),
-    )
-    client = ProPublicaClient(cache_directory=str(tmp_path))
-
-    with pytest.raises(ValueError, match="month="):
-        client.get_full_filing("131624100", 2023)
-
-    # It should not fall through to downloading an IRS index
-    assert all("propublica.org" in url for url, _ in calls)
-
-
-def test_search_with_no_results_returns_empty_response(tmp_path, monkeypatch):
-    # The real API answers a search with no results with a 404 and this body
-    body = {
-        "total_results": 0,
-        "organizations": [],
-        "num_pages": 0,
-        "cur_page": 0,
-        "per_page": 25,
-        "search_query": "zzqxq",
+def test_get_filings_keeps_pdf_only_filings_and_financial_fields(tmp_path):
+    pdf_only = {
+        "tax_prd": 202412,
+        "tax_prd_yr": 2024,
+        "formtype": 0,
+        "formtype_str": "990",
+        "pdf_url": "https://example.org/2024.pdf",
     }
-    fake_get(monkeypatch, lambda url, params: response(url, 404, json=body))
-    client = ProPublicaClient(cache_directory=str(tmp_path))
+    client, _ = filings_client(
+        tmp_path,
+        filings_with_data=[{**FILING, "totrevenue": 158252948, "totliabend": 5}],
+        filings_without_data=[pdf_only, {"tax_prd": 200912, "tax_prd_yr": 2009}],
+    )
+    filings = client.get_filings("522166327")
+    assert [filing.tax_prd for filing in filings] == [202412, 202312, 200912]
+    assert filings[0].formtype_str == "990"
+    assert (filings[1].totrevenue, filings[1].totliabend) == (158252948, 5)
 
+
+@pytest.mark.parametrize(
+    "content", [b"", b'{"filings_with_data": [{"tax', b"[1]", b"\xff"]
+)
+def test_unreadable_api_cache_is_fetched_again(tmp_path, content):
+    client, calls = filings_client(tmp_path, filings_with_data=[FILING])
+    client.get_filings("131624100")
+    (saved,) = tmp_path.glob("organizations_131624100*")
+    saved.write_bytes(content)
+    assert len(client.get_filings("131624100")) == 1
+    assert len(client.get_filings("131624100")) == 1
+    assert len(calls) == 2
+
+
+def test_interrupted_api_cache_write_leaves_nothing(tmp_path, monkeypatch):
+    client, calls = filings_client(tmp_path, filings_with_data=[FILING])
+
+    def fail(*args):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
+        patch.setattr(os, "replace", fail)
+        client.get_filings("131624100")
+    assert list(tmp_path.iterdir()) == []
+
+
+# --- search
+
+
+def search_page(organizations, page=0, num_pages=1, query="example"):
+    return {
+        "total_results": len(organizations) * num_pages,
+        "organizations": organizations,
+        "num_pages": num_pages,
+        "cur_page": page,
+        "per_page": 25,
+        "search_query": query,
+    }
+
+
+def test_search_with_no_results_returns_empty_response(tmp_path):
+    # The real API answers a search with no results with a 404 and this body
+    body = search_page([], num_pages=0)
+    client, _ = make_client(tmp_path, lambda r: httpx.Response(404, json=body))
     results = client.search("zzqxq")
-
     assert results.total_results == 0
     assert results.organizations == []
 
 
-def test_search_requests_each_page_once(tmp_path, monkeypatch):
-    def respond(url, params):
-        page = params["page"]
-        return response(
-            url,
-            json={
-                "total_results": 2,
-                "organizations": [{"ein": 100000000 + page, "name": f"Org {page}"}],
-                "num_pages": 2,
-                "cur_page": page,
-                "per_page": 1,
-                "search_query": params["q"],
-            },
-        )
+@pytest.mark.parametrize("answer", [{"text": "<html>Not found</html>"}, {"json": {}}])
+def test_a_404_that_is_no_search_response_raises(tmp_path, answer):
+    client, _ = make_client(tmp_path, lambda r: httpx.Response(404, **answer))
+    with pytest.raises(httpx.HTTPStatusError):
+        client.search("example")
 
-    calls = fake_get(monkeypatch, respond)
-    client = ProPublicaClient(cache_directory=str(tmp_path))
 
+@pytest.mark.parametrize("honest_cur_page", [True, False])
+def test_search_requests_each_page_once(tmp_path, honest_cur_page):
+    def respond(request):
+        page = int(request.url.params["page"])
+        orgs = [{"ein": 100000000 + page, "name": f"Org {page}"}]
+        cur_page = page if honest_cur_page else 0
+        return httpx.Response(200, json=search_page(orgs, cur_page, num_pages=3))
+
+    client, calls = make_client(tmp_path, respond)
     results = client.search("example")
+    assert [call.url.params["page"] for call in calls] == ["0", "1", "2"]
+    assert [org.name for org in results.organizations] == ["Org 0", "Org 1", "Org 2"]
 
-    assert [params["page"] for _, params in calls] == [0, 1]
-    assert [org.name for org in results.organizations] == ["Org 0", "Org 1"]
+
+@pytest.mark.parametrize(
+    "filters, names",
+    [
+        ({}, ["A", "B", "C", "D"]),
+        ({"state": "va"}, ["A", "B"]),
+        ({"state": "VA", "city": "ALEXANDRIA"}, ["A"]),
+        ({"city": " alexandria "}, ["A", "C"]),
+        ({"state": "TX"}, []),
+    ],
+)
+def test_search_filters_ignore_case(tmp_path, filters, names):
+    orgs = [
+        {"ein": 1, "name": "A", "city": "Alexandria", "state": "VA"},
+        {"ein": 2, "name": "B", "city": "Richmond", "state": "VA"},
+        {"ein": 3, "name": "C", "city": "Alexandria", "state": "LA"},
+        {"ein": 4, "name": "D", "city": None, "state": None},
+    ]
+    client, _ = make_client(
+        tmp_path, lambda r: httpx.Response(200, json=search_page(orgs))
+    )
+    results = client.search("example", **filters)
+    assert [org.name for org in results.organizations] == names
+    assert results.total_results == len(names)
+
+
+@pytest.mark.parametrize("ein", [61741162, "61741162", "06-1741162", "061741162"])
+def test_organization_ein_is_a_nine_digit_string(ein):
+    assert Organization(ein=ein, name="X").ein == "061741162"
+
+
+def test_organization_ein_with_several_leading_zeros():
+    assert Organization(ein=883682, name="X").ein == "000883682"
+    with pytest.raises(ValueError):
+        Organization(ein="12-34567890", name="X")
+
+
+def test_api_refusal_is_not_cached(tmp_path):
+    client, _ = make_client(tmp_path, lambda r: httpx.Response(403, text="no"))
+    with pytest.raises(SourceBlockedError):
+        client.get_filings("131624100")
+    assert list(tmp_path.iterdir()) == []
+
+
+# --- search_people. The HTML is made up from the selectors the scraper uses.
+
+
+def person_row(name="Jane Doe", where="Charlotte, NC • 2023", href="61741162"):
+    where = f'<span class="nowrap text-sub">{where}</span>' if where else ""
+    return (
+        f'<div class="result-row"><div class="result-item__hed">{name}</div>{where}'
+        '<div class="margin-right">Pastor at\n'
+        f'<a href="/nonprofits/organizations/{href}">Some Org</a></div></div>'
+    )
+
+
+def people_client(tmp_path, *pages):
+    def respond(request):
+        page = int(request.url.params["page"])
+        rows = pages[page - 1] if page <= len(pages) else []
+        return httpx.Response(200, text=f"<html>{''.join(rows)}</html>")
+
+    return make_client(tmp_path, respond)
+
+
+def test_people_query_is_sent_as_a_parameter(tmp_path):
+    client, calls = people_client(tmp_path)
+    client.search_people("Tom & Mary Smith #2")
+    assert dict(calls[0].url.params) == {"q": "Tom & Mary Smith #2", "page": "1"}
+
+
+def test_people_rows_are_parsed(tmp_path):
+    client, _ = people_client(tmp_path, [person_row()])
+    (person,) = client.search_people("Jane Doe")
+    assert person.model_dump() == {
+        "name": "Jane Doe",
+        "year": 2023,
+        "city": "Charlotte",
+        "state": "NC",
+        "title": "Pastor",
+        "nonprofit": "Some Org",
+        "nonprofit_ein": "061741162",
+    }
+
+
+@pytest.mark.parametrize(
+    "where, expected",
+    [
+        (None, (None, None, None)),
+        ("", (None, None, None)),
+        ("Charlotte", ("Charlotte", None, None)),
+        ("Washington, DC, USA • 2023", ("Washington", "DC", 2023)),
+        ("Toronto • n/a", ("Toronto", None, None)),
+        ("• 2021", (None, None, 2021)),
+    ],
+)
+def test_people_row_without_city_and_state(tmp_path, where, expected):
+    client, _ = people_client(tmp_path, [person_row(where=where), person_row()])
+    first, second = client.search_people("Jane Doe")
+    assert (first.city, first.state, first.year) == expected
+    assert second.city == "Charlotte"
+
+
+def test_people_row_without_a_name_is_reported(tmp_path):
+    client, _ = people_client(
+        tmp_path, ['<div class="result-row"></div>', person_row()]
+    )
+    with pytest.warns(UserWarning, match="without a name"):
+        assert len(client.search_people("Jane Doe")) == 1
+
+
+@pytest.mark.parametrize(
+    "filters, count",
+    [
+        ({"nonprofit_ein": "061741162"}, 1),
+        ({"nonprofit_ein": "06-1741162"}, 1),
+        ({"nonprofit_ein": 61741162}, 1),
+        ({"nonprofit_ein": "131624100"}, 1),
+        ({"nonprofit_ein": "133238657"}, 0),
+        ({"state": "nc"}, 1),
+        ({"city": "CHARLOTTE"}, 1),
+        ({"state": "NV", "city": "Charlotte"}, 0),
+        ({"year": 2023}, 1),
+        ({"year": "2021"}, 1),
+    ],
+)
+def test_people_filters(tmp_path, filters, count):
+    other = person_row(where="Reno, NV • 2021", href="131624100")
+    client, _ = people_client(tmp_path, [person_row(), other])
+    assert len(client.search_people("Jane Doe", **filters)) == count
+
+
+def test_people_paging_stops_when_a_page_repeats(tmp_path):
+    def respond(request):
+        page = min(int(request.url.params["page"]), 3)
+        return httpx.Response(200, text=person_row(name=f"Jane {page}"))
+
+    client, calls = make_client(tmp_path, respond)
+    assert [p.name for p in client.search_people("Jane")] == [
+        *("Jane 1", "Jane 2", "Jane 3")
+    ]
+    assert len(calls) == 4
+
+
+def test_people_paging_is_bounded_and_says_so(tmp_path):
+    def respond(request):
+        return httpx.Response(200, text=person_row(name=request.url.params["page"]))
+
+    client, calls = make_client(tmp_path, respond)
+    with pytest.warns(UserWarning, match="Stopped after 5 pages"):
+        assert len(client.search_people("Jane", max_pages=5)) == 5
+    assert len(calls) == 5
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"status_code": 403},
+        {"status_code": 503, "headers": {"cf-mitigated": "challenge"}},
+        {"status_code": 200, "text": "<title>Just a moment...</title>"},
+    ],
+)
+def test_people_search_that_is_refused_says_so(tmp_path, answer):
+    client, _ = make_client(tmp_path, lambda r: httpx.Response(**answer))
+    with pytest.raises(SourceBlockedError, match="refuses automated requests"):
+        client.search_people("Jane Doe")
+
+
+def test_other_people_search_errors_are_not_called_blocked(tmp_path):
+    client, _ = make_client(tmp_path, lambda r: httpx.Response(500))
+    with pytest.raises(httpx.HTTPStatusError):
+        client.search_people("Jane Doe")

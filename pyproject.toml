@@ -22,6 +22,7 @@ classifiers = [
 dependencies = [
   "beautifulsoup4>=4.13.3",
   "httpx>=0.28.1",
+  "inflate64>=1.0.0",
   "matplotlib>=3.10.0",
   "networkx>=3.4.2",
   "pandas>=2.2.3",
@@ -34,8 +35,8 @@ Homepage = "https://github.com/j6k4m8/nonprofit_networks"
 Repository = "https://github.com/j6k4m8/nonprofit_networks"
 Issues = "https://github.com/j6k4m8/nonprofit_networks/issues"
 
-[tool.uv]
-dev-dependencies = [
+[dependency-groups]
+dev = [
   "ipykernel>=6.29.5",
   "ruff>=0.9.4",
   "scipy>=1.15.2",
